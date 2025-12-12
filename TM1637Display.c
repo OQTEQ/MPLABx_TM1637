@@ -200,18 +200,38 @@ void TM1637_ShowDate(uint8_t d, uint8_t m, uint16_t y) {
 #endif
 }
 
-void TM1637_ShowSingleDigit(uint8_t pos) {
-    if(pos >= TM1637_DIGITS) return;
-    uint8_t buf[6] = {0};
-    buf[pos] = 0b01111111;
-    TM1637_SetRaw(buf);
+void TM1637_ShowSingleSegment(uint8_t pos, uint8_t seg) {
+    if (pos >= TM1637_DIGITS) return;
+
+    tm_start();
+    tm_write_byte(0x44);           // Fixed address mode
+    tm_stop();
+
+    tm_start();
+    tm_write_byte(0xC0 + pos);
+    tm_write_byte(seg & 0x7F);
+    tm_stop();
+
+    tm_start();
+    tm_write_byte(g_brightness_cmd);
+    tm_stop();
 }
 
-void TM1637_ShowSingleSegment(uint8_t pos, uint8_t seg) {
-    if(pos >= TM1637_DIGITS) return;
-    uint8_t buf[6] = {0};
-    buf[pos] = seg & 0x7F;
-    TM1637_SetRaw(buf);
+void TM1637_ShowSingleDigit(uint8_t pos) {
+    if (pos >= TM1637_DIGITS) return;
+
+    tm_start();
+    tm_write_byte(0x44);
+    tm_stop();
+
+    tm_start();
+    tm_write_byte(0xC0 + pos);
+    tm_write_byte(0b01111111);
+    tm_stop();
+
+    tm_start();
+    tm_write_byte(g_brightness_cmd);
+    tm_stop();
 }
 
 uint8_t TM1637_ReadKeys(void) {
